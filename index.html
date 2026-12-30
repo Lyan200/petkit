@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F2">
+<title>毛孩子 · 疫苗 驱虫 体重</title>
+<style>
+:root{
+  --bg:#FBF7F2; --card:#FFFFFF; --ink:#3D3229; --sub:#8C8177; --line:#EFE7DC;
+  --accent:#F0874B; --accent-soft:#FDEDE2; --ok:#6FBF8B; --ok-soft:#E9F6EE;
+  --warn:#E0A03A; --warn-soft:#FDF3E1; --bad:#DD6A5C; --bad-soft:#FBEDEA;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 8px}
+header{padding:4px 2px 14px}
+.brand{font-size:22px;font-weight:700;letter-spacing:.5px}
+.brand i{font-style:normal;color:var(--accent)}
+.brand span{display:block;margin-top:5px;font-size:12.5px;font-weight:400;color:var(--sub);letter-spacing:1.2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  font-size:14px;color:var(--sub);cursor:pointer;transition:.15s}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.chip.add{color:var(--accent);border-color:#F6DAC8}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;
+  box-shadow:0 2px 12px rgba(120,90,60,.06)}
+.hero{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;color:#fff;background:linear-gradient(135deg,#F5A468,#EF7B4C);flex:0 0 auto}
+.avatar.dog{background:linear-gradient(135deg,#7BC0A0,#4FA684)}
+.hero .name{font-size:19px;font-weight:700;line-height:1.25}
+.hero .meta{margin-top:5px;font-size:12.5px;color:var(--sub)}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;background:#F4EFE8;color:#7A6E63;
+  font-size:11.5px;margin-right:6px}
+.age{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px}
+.age div{flex:1}
+.age b{display:block;font-size:20px;font-weight:700}
+.age small{color:var(--sub);font-size:12px}
+h3{margin:2px 0 10px;font-size:14px;font-weight:600;color:var(--sub);letter-spacing:.4px}
+.head{background:#FDF8F2;border:1px solid #F3E9DE;border-radius:12px;padding:11px 13px;
+  font-size:13.5px;line-height:1.55;color:#6B5E52;margin-bottom:6px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0;padding-bottom:2px}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--ok)}
+.dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)} .dot.none{background:#CFC6BB}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:14.5px;font-weight:600}
+.row .t small{display:block;margin-top:3px;color:var(--sub);font-size:12px}
+.pill{font-size:12px;padding:4px 9px;border-radius:8px;background:var(--ok-soft);color:#3E8B5F;white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:#A97516}
+.pill.bad{background:var(--bad-soft);color:#B24A3E}
+.pill.none{background:#F4EFE8;color:#8C8177}
+canvas{display:block;width:100%;height:120px}
+.wtop{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.wtop b{font-size:22px;font-weight:700}
+.wtop b span{font-size:13px;color:var(--sub);font-weight:400;margin-left:3px}
+.wtop small{color:var(--sub);font-size:12px}
+.acts{display:flex;gap:10px;margin:2px 0 18px}
+.btn{flex:1;border:0;border-radius:14px;padding:13px 8px;font-size:14px;font-weight:600;
+  background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(120,90,60,.07);cursor:pointer;
+  font-family:inherit}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:active{transform:scale(.98)}
+.empty{text-align:center;padding:40px 10px;color:var(--sub);font-size:14px;line-height:1.9}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:20}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;
+  color:#A99E92;text-decoration:none;cursor:pointer}
+.nav a.on{color:var(--ink)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(40,30,22,.35);z-index:30;opacity:0;pointer-events:none;transition:.2s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;
+  border-radius:22px 22px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.3,1);
+  max-width:520px;margin:0 auto;max-height:88vh;overflow:auto}
+.sheet.on{transform:translateY(0)}
+.sheet .bar{width:38px;height:4px;border-radius:2px;background:#E6DED4;margin:6px auto 14px}
+.sheet h2{margin:0 0 16px;font-size:17px}
+label{display:block;font-size:12.5px;color:var(--sub);margin:14px 0 6px}
+input,select{width:100%;border:1px solid var(--line);background:#FDFBF8;border-radius:12px;
+  padding:12px 13px;font-size:15px;color:var(--ink);font-family:inherit;-webkit-appearance:none}
+input:focus,select:focus{outline:0;border-color:#F0BE9C;background:#fff}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#FDFBF8;
+  font-size:15px;color:var(--sub);font-family:inherit;cursor:pointer}
+.seg button.on{background:var(--accent-soft);border-color:#F3C3A4;color:#B95F2C;font-weight:600}
+.submit{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;background:var(--ink);
+  color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}
+.submit.danger{background:#fff;color:var(--bad);border:1px solid #F0CFC9;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+  background:rgba(45,36,28,.92);color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;
+  opacity:0;transition:.2s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.del{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  color:#B9AEA2;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="nav" id="nav"></div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet"><div class="bar"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var KEY='petkit.v1';
+var TYPES={
+  '疫苗':{days:365,label:'疫苗'},
+  '狂犬':{days:365,label:'狂犬疫苗'},
+  '体内驱虫':{days:90,label:'体内驱虫'},
+  '体外驱虫':{days:30,label:'体外驱虫'}
+};
+var ORDER=['疫苗','狂犬','体内驱虫','体外驱虫'];
+
+var S=load();
+var tab='home';
+var sheetKind=null, sheetPet=null;
+
+function load(){
+  try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.pets)return d;}catch(e){}
+  return {pets:[],cur:null};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function pad(n){return n<10?'0'+n:''+n;}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return iso(new Date());}
+function parse(s){var p=(s||'').split('-');return new Date(+p[0],(+p[1]||1)-1,+p[2]||1);}
+function days(a,b){return Math.round((parse(b)-parse(a))/86400000);}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d);}
+
+function curPet(){
+  if(!S.pets.length)return null;
+  var p=S.pets.filter(function(x){return x.id===S.cur;})[0];
+  return p||S.pets[0];
+}
+function latestShot(pet,type){
+  var l=pet.shots.filter(function(s){return s.type===type;});
+  if(!l.length)return null;
+  l.sort(function(a,b){return a.d<b.d?1:-1;});
+  return l[0];
+}
+function dueInfo(pet,type){
+  var last=latestShot(pet,type);
+  if(!last)return {last:null,due:null,left:null,st:'none'};
+  var due=addDays(last.d,TYPES[type].days);
+  var left=days(today(),due);
+  var st=left<0?'bad':(left<=7?'warn':'ok');
+  return {last:last.d,due:due,left:left,st:st};
+}
+function latestWeight(pet){
+  if(!pet.weight||!pet.weight.length)return null;
+  var l=pet.weight.slice().sort(function(a,b){return a.d<b.d?1:-1;});
+  return l[0];
+}
+function monthsOld(birth){
+  if(!birth)return null;
+  var b=parse(birth),n=new Date();
+  var m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth());
+  if(n.getDate()<b.getDate())m--;
+  return m;
+}
+function ageText(birth){
+  var m=monthsOld(birth);
+  if(m===null)return '—';
+  if(m<0)return '还没出生';
+  if(m<1)return '不到 1 个月';
+  var y=Math.floor(m/12),mm=m%12;
+  if(!y)return mm+' 个月';
+  return y+' 岁'+(mm?' '+mm+' 个月':'');
+}
+function humanAge(pet){
+  var m=monthsOld(pet.birth);
+  if(m===null||m<0)return null;
+  var y=m/12;
+  if(pet.kind==='cat'){
+    if(y<=1)return Math.max(0,Math.round(y*15));
+    if(y<=2)return Math.round(15+(y-1)*9);
+    return Math.round(24+(y-2)*4);
+  }
+  var w=latestWeight(pet);
+  var kg=w?w.v:12;
+  var large=kg>25;
+  var a1=large?12:15, a2=large?22:24, per=large?5:4;
+  if(y<=1)return Math.max(0,Math.round(y*a1));
+  if(y<=2)return Math.round(a1+(y-1)*(a2-a1));
+  return Math.round(a2+(y-2)*per);
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+function stateText(d){
+  if(d.st==='none')return '还没记录';
+  if(d.left<0)return '已经过期 '+(0-d.left)+' 天';
+  if(d.left===0)return '就是今天';
+  return '还有 '+d.left+' 天';
+}
+
+/* ---------------- 渲染 ---------------- */
+function render(){
+  var el=document.getElementById('app');
+  var pet=curPet();
+  if(tab==='home')el.innerHTML=viewHome(pet);
+  else if(tab==='log')el.innerHTML=viewLog(pet);
+  else el.innerHTML=viewPets();
+  renderNav();
+  if(tab==='home'&&pet)drawChart(pet);
+}
+function renderNav(){
+  var items=[['home','今日','M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z'],
+    ['log','记录','M5 7h14M5 12h14M5 17h9'],
+    ['pets','毛孩子','M8.5 10.2a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zm7 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM5.2 15a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm13.6 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 19.5c2.2 0 3.6-1.1 3.6-2.4 0-1.1-1.2-2.1-3.6-2.1s-3.6 1-3.6 2.1c0 1.3 1.4 2.4 3.6 2.4z']];
+  document.getElementById('nav').innerHTML=items.map(function(it){
+    return '<a data-go="'+it[0]+'" class="'+(tab===it[0]?'on':'')+'">'+
+      '<svg viewBox="0 0 24 24"><path d="'+it[2]+'"/></svg>'+it[1]+'</a>';
+  }).join('');
+}
+function viewHome(pet){
+  if(!S.pets.length){
+    return '<header><div class="brand">毛孩子<i>·</i>手册<span>疫苗 · 驱虫 · 体重</span></div></header>'+
+      '<div class="empty"><b>先登记一只毛孩子</b>名字、生日、体重记一次，<br>以后什么时候该打针、该驱虫，这里会提醒你。</div>'+
+      '<div class="acts"><button class="btn primary" data-act="addpet">添加一只</button></div>';
+  }
+  var chips=S.pets.map(function(p){
+    return '<div class="chip '+(p.id===pet.id?'on':'')+'" data-pet="'+p.id+'">'+esc(p.name)+'</div>';
+  }).join('')+'<div class="chip add" data-act="addpet">+ 添加</div>';
+
+  var ha=humanAge(pet), w=latestWeight(pet);
+  var hero='<div class="card"><div class="hero">'+
+    '<div class="avatar '+(pet.kind==='dog'?'dog':'')+'">'+esc(pet.name.slice(0,1))+'</div>'+
+    '<div><div class="name">'+esc(pet.name)+'</div><div class="meta">'+
+      '<span class="tag">'+(pet.kind==='cat'?'猫':'狗')+'</span>'+
+      (pet.breed?'<span class="tag">'+esc(pet.breed)+'</span>':'')+
+      (pet.sex?'<span class="tag">'+pet.sex+'</span>':'')+
+    '</div></div></div>'+
+    '<div class="age"><div><b>'+ageText(pet.birth)+'</b><small>年龄</small></div>'+
+      '<div><b>'+(ha===null?'—':ha+' 岁')+'</b><small>相当于人</small></div>'+
+      '<div><b>'+(w?w.v+' kg':'—')+'</b><small>最新体重</small></div></div></div>';
+
+  var rows=ORDER.map(function(t){
+    var d=dueInfo(pet,t);
+    var sub=d.last?('上次 '+d.last+(d.due?' · 下次 '+d.due:'')):'还没记录过';
+    return {t:t,d:d,score:(d.st==='none'?99999:d.left),html:'<div class="row"><span class="dot '+d.st+'"></span>'+
+      '<div class="t"><b>'+TYPES[t].label+'</b><small>'+sub+'</small></div>'+
+      '<span class="pill '+d.st+'">'+stateText(d)+'</span></div>'};
+  }).sort(function(a,b){return a.score-b.score;});
+  var nearest=rows.filter(function(x){return x.d.st!=='none';})[0];
+  var head;
+  if(!nearest)head='还没有记录，先把最近一次打针补上，我就能算日子了。';
+  else if(nearest.d.left<0)head=TYPES[nearest.t].label+'已经晚了 '+(0-nearest.d.left)+' 天，尽快补上。';
+  else if(nearest.d.left===0)head=TYPES[nearest.t].label+'就是今天。';
+  else head='最近一件事：'+nearest.d.left+' 天后（'+nearest.d.due+'）'+TYPES[nearest.t].label+'。';
+  rows=rows.map(function(x){return x.html;}).join('');
+  var headHtml='<div class="head">'+head+'</div>';
+
+  var spark='<div class="card"><div class="wtop"><b>'+(w?w.v:'—')+'<span>kg</span></b>'+
+    '<small>'+(w?'记于 '+w.d:'还没有体重记录')+'</small></div><canvas id="chart"></canvas></div>';
+
+  return '<header><div class="brand">毛孩子<i>·</i>手册<span>疫苗 · 驱虫 · 体重</span></div></header>'+
+    '<div class="chips">'+chips+'</div>'+hero+
+    '<div class="card"><h3>接下来要做的事</h3>'+headHtml+'<div class="rows">'+rows+'</div></div>'+
+    spark+
+    '<div class="acts"><button class="btn" data-act="weight">记体重</button>'+
+      '<button class="btn" data-act="shot">记一针</button></div>';
+}
+function viewLog(pet){
+  if(!S.pets.length)return '<div class="empty"><b>还没有记录</b>先添加一只毛孩子。</div>';
+  var list=[];
+  pet.shots.forEach(function(s){list.push({d:s.d,kind:'shot',t:s.type,id:s.id});});
+  (pet.weight||[]).forEach(function(w){list.push({d:w.d,kind:'w',t:w.v+' kg',id:w.id});});
+  list.sort(function(a,b){return a.d<b.d?1:-1;});
+  if(!list.length)return '<header><div class="brand">'+esc(pet.name)+'<span>的记录</span></div></header>'+
+    '<div class="empty"><b>还没有记录</b>打过针、称过体重，就在这里记一笔。</div>';
+  var rows=list.map(function(x){
+    return '<div class="row"><span class="dot '+(x.kind==='w'?'none':'')+'"></span>'+
+      '<div class="t"><b>'+esc(x.t)+'</b><small>'+x.d+'</small></div>'+
+      '<span class="del" data-del="'+x.kind+'" data-id="'+x.id+'">×</span></div>';
+  }).join('');
+  return '<header><div class="brand">'+esc(pet.name)+'<span>疫苗 · 驱虫 · 体重记录</span></div></header>'+
+    '<div class="card"><div class="rows">'+rows+'</div></div>';
+}
+function viewPets(){
+  if(!S.pets.length)return '<div class="empty"><b>还没有毛孩子</b>点下面添加一只。</div>';
+  var rows=S.pets.map(function(p){
+    return '<div class="card" data-edit="'+p.id+'" style="margin-bottom:10px"><div class="hero">'+
+      '<div class="avatar '+(p.kind==='dog'?'dog':'')+'">'+esc(p.name.slice(0,1))+'</div>'+
+      '<div><div class="name">'+esc(p.name)+'</div><div class="meta">'+
+      (p.kind==='cat'?'猫':'狗')+' · '+ageText(p.birth)+(p.breed?' · '+esc(p.breed):'')+
+      '</div></div></div></div>';
+  }).join('');
+  return '<header><div class="brand">我的毛孩子<span>点名字可以修改</span></div></header>'+rows+
+    '<div class="acts"><button class="btn primary" data-act="addpet">添加一只</button></div>';
+}
+
+/* ---------------- 体重曲线 ---------------- */
+function drawChart(pet){
+  var cv=document.getElementById('chart');
+  if(!cv)return;
+  var dpr=window.devicePixelRatio||1;
+  var w=cv.clientWidth||300,h=120;
+  cv.width=w*dpr;cv.height=h*dpr;
+  var c=cv.getContext('2d');
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  var data=(pet.weight||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
+  if(!data.length){
+    c.fillStyle='#B9AEA2';c.font='13px -apple-system,"PingFang SC",sans-serif';
+    c.textAlign='center';c.fillText('记两次体重就能看到曲线',w/2,h/2);
+    return;
+  }
+  var vals=data.map(function(d){return d.v;});
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+  if(mx-mn<1){mn-=0.5;mx+=0.5;}
+  var padL=26,padR=12,padT=14,padB=18;
+  var iw=w-padL-padR,ih=h-padT-padB;
+  function X(i){return data.length===1?padL+iw/2:padL+iw*i/(data.length-1);}
+  function Y(v){return padT+ih*(1-(v-mn)/(mx-mn));}
+  // 网格
+  c.strokeStyle='#F1EAE1';c.lineWidth=1;
+  for(var g=0;g<=2;g++){
+    var yy=padT+ih*g/2;
+    c.beginPath();c.moveTo(padL,yy);c.lineTo(w-padR,yy);c.stroke();
+    c.fillStyle='#B9AEA2';c.font='10px -apple-system,sans-serif';c.textAlign='right';
+    c.fillText((mx-(mx-mn)*g/2).toFixed(1),padL-6,yy+3);
+  }
+  // 面积
+  var grd=c.createLinearGradient(0,padT,0,padT+ih);
+  grd.addColorStop(0,'rgba(240,135,75,.20)');grd.addColorStop(1,'rgba(240,135,75,0)');
+  c.beginPath();c.moveTo(X(0),padT+ih);
+  data.forEach(function(d,i){c.lineTo(X(i),Y(d.v));});
+  c.lineTo(X(data.length-1),padT+ih);c.closePath();c.fillStyle=grd;c.fill();
+  // 线
+  c.beginPath();c.strokeStyle='#F0874B';c.lineWidth=2.4;c.lineJoin='round';c.lineCap='round';
+  data.forEach(function(d,i){i?c.lineTo(X(i),Y(d.v)):c.moveTo(X(i),Y(d.v));});
+  c.stroke();
+  // 点
+  data.forEach(function(d,i){
+    c.beginPath();c.arc(X(i),Y(d.v),3.2,0,7);c.fillStyle='#fff';c.fill();
+    c.lineWidth=2;c.strokeStyle='#F0874B';c.stroke();
+  });
+  // 最后一点加重
+  var li=data.length-1;
+  c.beginPath();c.arc(X(li),Y(data[li].v),5,0,7);c.fillStyle='#F0874B';c.fill();
+  c.fillStyle='#8C8177';c.font='10px -apple-system,sans-serif';c.textAlign='left';
+  c.fillText(data[0].d.slice(5),padL,h-4);
+  c.textAlign='right';c.fillText(data[li].d.slice(5),w-padR,h-4);
+}
+
+/* ---------------- 弹层 ---------------- */
+function openSheet(kind,pet){
+  sheetKind=kind;sheetPet=pet||null;
+  var body=document.getElementById('sheetBody');
+  if(kind==='addpet'||kind==='editpet'){
+    var p=pet||{name:'',kind:'cat',birth:'',breed:'',sex:''};
+    body.innerHTML='<h2>'+(pet?'修改资料':'添加一只毛孩子')+'</h2>'+
+      '<label>名字</label><input id="f-name" value="'+esc(p.name)+'" placeholder="比如：豆豆" maxlength="10">'+
+      '<label>是猫还是狗</label><div class="seg" id="f-kind">'+
+        '<button data-k="cat" class="'+(p.kind!=='dog'?'on':'')+'">猫</button>'+
+        '<button data-k="dog" class="'+(p.kind==='dog'?'on':'')+'">狗</button></div>'+
+      '<label>生日（不知道就填大概）</label><input id="f-birth" type="date" value="'+(p.birth||'')+'">'+
+      '<label>品种（可不填）</label><input id="f-breed" value="'+esc(p.breed||'')+'" placeholder="比如：英短">'+
+      '<label>性别（可不填）</label><div class="seg" id="f-sex">'+
+        '<button data-s="" class="'+(!p.sex?'on':'')+'">不填</button>'+
+        '<button data-s="公" class="'+(p.sex==='公'?'on':'')+'">公</button>'+
+        '<button data-s="母" class="'+(p.sex==='母'?'on':'')+'">母</button></div>'+
+      '<button class="submit" id="f-save">保存</button>'+
+      (pet?'<button class="submit danger" id="f-del">删掉这只</button>':'');
+  }
+  else if(kind==='weight'){
+    body.innerHTML='<h2>记体重</h2>'+
+      '<label>多少公斤</label><input id="f-v" type="number" step="0.1" inputmode="decimal" placeholder="比如：4.2">'+
+      '<label>哪天</label><input id="f-d" type="date" value="'+today()+'">'+
+      '<button class="submit" id="f-save">记下来</button>';
+  }
+  else if(kind==='shot'){
+    body.innerHTML='<h2>记一针</h2>'+
+      '<label>是什么</label><select id="f-type">'+
+        ORDER.map(function(t){return '<option value="'+t+'">'+TYPES[t].label+'</option>';}).join('')+
+      '</select>'+
+      '<label>哪天打的 / 喂的</label><input id="f-d" type="date" value="'+today()+'">'+
+      '<button class="submit" id="f-save">记下来</button>';
+  }
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+}
+function closeSheet(){
+  document.getElementById('mask').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+}
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on');},1600);
+}
+
+/* ---------------- 事件 ---------------- */
+document.getElementById('mask').addEventListener('click',closeSheet);
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var go=t.closest('[data-go]');
+  if(go){tab=go.getAttribute('data-go');render();window.scrollTo(0,0);return;}
+  var chip=t.closest('[data-pet]');
+  if(chip){S.cur=chip.getAttribute('data-pet');save();render();return;}
+  var act=t.closest('[data-act]');
+  if(act){
+    var a=act.getAttribute('data-act');
+    if(a==='addpet')openSheet('addpet');
+    else if(a==='weight'||a==='shot'){if(!curPet())return openSheet('addpet');openSheet(a);}
+    return;
+  }
+  var ed=t.closest('[data-edit]');
+  if(ed){var p=S.pets.filter(function(x){return x.id===ed.getAttribute('data-edit');})[0];if(p)openSheet('editpet',p);return;}
+  var dl=t.closest('[data-del]');
+  if(dl){
+    var pet=curPet();if(!pet)return;
+    var id=dl.getAttribute('data-id'),k=dl.getAttribute('data-del');
+    if(k==='shot')pet.shots=pet.shots.filter(function(s){return s.id!==id;});
+    else pet.weight=pet.weight.filter(function(w){return w.id!==id;});
+    save();render();toast('删掉了');
+    return;
+  }
+  // 分段选择
+  if(t.parentNode&&t.parentNode.id==='f-kind'){
+    [].forEach.call(t.parentNode.children,function(b){b.classList.remove('on');});
+    t.classList.add('on');
+  }
+  if(t.parentNode&&t.parentNode.id==='f-sex'){
+    [].forEach.call(t.parentNode.children,function(b){b.classList.remove('on');});
+    t.classList.add('on');
+  }
+  if(t.id==='f-save')saveSheet();
+  if(t.id==='f-del'){
+    var cur=sheetPet;
+    S.pets=S.pets.filter(function(x){return x.id!==cur.id;});
+    if(S.cur===cur.id)S.cur=S.pets.length?S.pets[0].id:null;
+    save();closeSheet();render();toast('已删除');
+  }
+});
+
+function saveSheet(){
+  var pet=curPet();
+  if(sheetKind==='addpet'||sheetKind==='editpet'){
+    var name=(document.getElementById('f-name').value||'').trim();
+    if(!name)return toast('先填个名字');
+    var kindEl=document.querySelector('#f-kind button.on');
+    var sexEl=document.querySelector('#f-sex button.on');
+    var obj={
+      name:name,
+      kind:kindEl?kindEl.getAttribute('data-k'):'cat',
+      birth:document.getElementById('f-birth').value||'',
+      breed:(document.getElementById('f-breed').value||'').trim(),
+      sex:sexEl?sexEl.getAttribute('data-s'):''
+    };
+    if(sheetKind==='editpet'){
+      Object.keys(obj).forEach(function(k){sheetPet[k]=obj[k];});
+    }else{
+      obj.id=uid();obj.shots=[];obj.weight=[];
+      S.pets.push(obj);S.cur=obj.id;
+    }
+    save();closeSheet();render();
+    toast(sheetKind==='editpet'?'改好了':'登记好了');
+    return;
+  }
+  if(!pet)return;
+  if(sheetKind==='weight'){
+    var v=parseFloat(document.getElementById('f-v').value);
+    if(!(v>0))return toast('填一下体重');
+    if(v>120)return toast('这个数字太大了');
+    pet.weight=pet.weight||[];
+    pet.weight.push({id:uid(),d:document.getElementById('f-d').value||today(),v:Math.round(v*10)/10});
+    save();closeSheet();render();toast('记下了');
+    return;
+  }
+  if(sheetKind==='shot'){
+    pet.shots=pet.shots||[];
+    pet.shots.push({id:uid(),type:document.getElementById('f-type').value,d:document.getElementById('f-d').value||today()});
+    save();closeSheet();render();toast('记下了');
+    return;
+  }
+}
+
+window.addEventListener('resize',function(){if(tab==='home'){var p=curPet();if(p)drawChart(p);}});
+render();
+})();
+</script>
+</body>
+</html>
