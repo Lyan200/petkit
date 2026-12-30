@@ -278,7 +278,8 @@ function viewHome(pet){
       '<button class="btn" data-act="shot">记一针</button></div>';
 }
 function viewLog(pet){
-  if(!S.pets.length)return '<div class="empty"><b>还没有记录</b>先添加一只毛孩子。</div>';
+  if(!S.pets.length)return '<div class="empty"><b>还没有记录</b>先添加一只毛孩子。</div>'+
+    '<div class="acts"><button class="btn primary" data-act="addpet">添加一只</button></div>';
   var list=[];
   pet.shots.forEach(function(s){list.push({d:s.d,kind:'shot',t:s.type,id:s.id});});
   (pet.weight||[]).forEach(function(w){list.push({d:w.d,kind:'w',t:w.v+' kg',id:w.id});});
@@ -294,7 +295,8 @@ function viewLog(pet){
     '<div class="card"><div class="rows">'+rows+'</div></div>';
 }
 function viewPets(){
-  if(!S.pets.length)return '<div class="empty"><b>还没有毛孩子</b>点下面添加一只。</div>';
+  if(!S.pets.length)return '<div class="empty"><b>还没有毛孩子</b>名字、生日记一次就够了。</div>'+
+    '<div class="acts"><button class="btn primary" data-act="addpet">添加一只</button></div>';
   var rows=S.pets.map(function(p){
     return '<div class="card" data-edit="'+p.id+'" style="margin-bottom:10px"><div class="hero">'+
       '<div class="avatar '+(p.kind==='dog'?'dog':'')+'">'+esc(p.name.slice(0,1))+'</div>'+
@@ -355,9 +357,14 @@ function drawChart(pet){
   // 最后一点加重
   var li=data.length-1;
   c.beginPath();c.arc(X(li),Y(data[li].v),5,0,7);c.fillStyle='#F0874B';c.fill();
-  c.fillStyle='#8C8177';c.font='10px -apple-system,sans-serif';c.textAlign='left';
-  c.fillText(data[0].d.slice(5),padL,h-4);
-  c.textAlign='right';c.fillText(data[li].d.slice(5),w-padR,h-4);
+  if(data.length>1){
+    c.fillStyle='#8C8177';c.font='10px -apple-system,sans-serif';c.textAlign='left';
+    c.fillText(data[0].d.slice(5),padL,h-4);
+    c.textAlign='right';c.fillText(data[li].d.slice(5),w-padR,h-4);
+  }else{
+    c.fillStyle='#8C8177';c.font='10px -apple-system,sans-serif';c.textAlign='center';
+    c.fillText(data[0].d,padL+iw/2,h-4);
+  }
 }
 
 /* ---------------- 弹层 ---------------- */
